@@ -1,7 +1,7 @@
 import { readFile } from "node:fs\/promises";
 import { ConfigDefault } from "./ConfigDefault.ts";
 import { type ConfigType, ConfigTypeSchema } from "./ConfigType.ts";
-import { isAbsolute, resolve } from "node:path";
+import { isAbsolute } from "node:path";
 import { CONFIG_DIR } from "./app.ts";
 
 export const ConfigDir = async (): Promise<ConfigType["dir"]> => {
