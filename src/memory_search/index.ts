@@ -11,8 +11,6 @@ export const Search = async ({
 }: SearchType): Promise<AgentMemory[] | undefined> => {
   const limited = limit ?? 30;
   const fuse = new Fuse(await SearchData(), {
-    includeScore: true,
-    includeMatches: true,
     keys: ["category", "tags", "agent", "title", "summary", "content"],
   });
 
