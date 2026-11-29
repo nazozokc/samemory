@@ -12,7 +12,7 @@ export const writeMemoryFile = async ({
   title,
   summary,
   content,
-}: AgentMemorySave): Promise<boolean> => {
+}: AgentMemorySave): Promise<AgentMemory["id"] | undefined> => {
   const data = {
     category,
     tags,
@@ -59,8 +59,8 @@ export const writeMemoryFile = async ({
     const stringify = JSON.stringify(SchemaCheck.data, null, 2);
     await writeFile(directoryTemp, stringify, "utf-8");
     await rename(directoryTemp, directory);
-    return true;
+    return savedata.id;
   } catch (error) {
-    return false;
+    return undefined;
   }
 };

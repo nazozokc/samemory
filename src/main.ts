@@ -35,10 +35,9 @@ server.registerTool(
       content: [
         {
           type: "text",
-          text: "Memory retrieved successfully.",
+          text: JSON.stringify(memory, null, 2),
         },
       ],
-      structuredContent: memory,
     };
   },
 );
@@ -59,16 +58,16 @@ server.registerTool(
       content,
     });
 
-    if (result === true) {
+    if (result === undefined) {
       return {
         content: [
           {
             type: "text",
-            text: "successfully save agent memory",
+            text: "Failed save agent memory",
           },
         ],
         structuredContent: {
-          success: true,
+          isError: true,
         },
       };
     }
@@ -77,11 +76,11 @@ server.registerTool(
       content: [
         {
           type: "text",
-          text: "Failed save agent memory",
+          text: result,
         },
       ],
       structuredContent: {
-        isError: true,
+        success: true,
       },
     };
   },
