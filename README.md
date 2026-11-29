@@ -53,6 +53,6 @@ enabled = true
     agent: string,
     title: string,
     summary: string,
-    content: string,
+    content: string
 }
 ```
