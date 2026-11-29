@@ -41,3 +41,18 @@ enabled = true
   }
 }
 ```
+
+# 記憶の保存形式
+
+```json
+{
+    id: string,
+    category: "lessons" | "patterns" | "context"| "commands"| "preferences",
+    tags: string[],
+    created: isoDatetime,
+    agent: string,
+    title: string,
+    summary: string,
+    content: string,
+}
+```
