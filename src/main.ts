@@ -100,7 +100,7 @@ server.registerTool(
       limit,
     });
 
-    if (result === false) {
+    if (result === undefined) {
       return {
         content: [
           {
@@ -116,10 +116,9 @@ server.registerTool(
       content: [
         {
           type: "text",
-          text: "Successfully search result",
+          text: JSON.stringify(result, null, 2),
         },
       ],
-      structuredContent: JSON.stringify(result, null, 2),
     };
   },
 );
