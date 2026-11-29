@@ -1,7 +1,11 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { ConfigDir } from "../constant/ConfigRead.ts";
-import { AgentMemorySchema, type AgentMemory } from "../Globaltype.ts";
+import {
+  AgentMemorySchema,
+  type AgentMemory,
+  type Category,
+} from "../Globaltype.ts";
 
 export const getFile = async (id: string): Promise<AgentMemory | undefined> => {
   const categories: AgentMemory["category"][] = [
@@ -13,7 +17,7 @@ export const getFile = async (id: string): Promise<AgentMemory | undefined> => {
   ];
   const readMemoryDir = join(await ConfigDir());
   const readMemory = await readdir(readMemoryDir, "utf-8");
-  const isCategory = (value: string): value is AgentMemory["category"] => {
+  const isCategory = (value: string): value is Category => {
     return categories.some((category) => category === value);
   };
 
