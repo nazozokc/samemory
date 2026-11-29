@@ -45,7 +45,7 @@ server.registerTool(
 server.registerTool(
   "memory_save",
   {
-    description: "Get agent memory",
+    description: "Save agent memory",
     inputSchema: AgentMemorySaveSchema,
   },
   async ({ category, tags, agent, title, summary, content }) => {
@@ -104,9 +104,10 @@ server.registerTool(
       content: [
         {
           type: "text",
-          text: JSON.stringify(result, null, 2),
+          text: "Successfully search result",
         },
       ],
+      structuredContent: JSON.stringify(result, null, 2),
     };
   },
 );
