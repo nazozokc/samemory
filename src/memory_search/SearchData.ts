@@ -23,15 +23,20 @@ export const SearchData = async (): Promise<AgentMemory[]> => {
     const categoryreadDir = await readdir(join(dir, memoryDir.name), "utf-8");
 
     for (const categoryDir of categoryreadDir) {
-      const filePath = join(dir, memoryDir.name, categoryDir);
-      const check = await stat(filePath);
-      if (!check.isFile()) continue;
-      const FileRead = await readFile(filePath, "utf-8");
-      const filesafeparse = AgentMemorySchema.safeParse(JSON.parse(FileRead));
+      try {
+        const filePath = join(dir, memoryDir.name, categoryDir);
+        const check = await stat(filePath);
+        if (!check.isFile()) continue;
+        const FileRead = await readFile(filePath, "utf-8");
+        const parse = JSON.parse(FileRead);
+        const filesafeparse = AgentMemorySchema.safeParse(parse);
 
-      if (!filesafeparse.success) continue;
+        if (!filesafeparse.success) continue;
 
-      res.push(filesafeparse.data);
+        res.push(filesafeparse.data);
+      } catch (error) {
+        continue;
+      }
     }
   }
 
