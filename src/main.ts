@@ -100,6 +100,18 @@ server.registerTool(
       limit,
     });
 
+    if (typeof result === "boolean") {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Not found ${query}`,
+          },
+        ],
+        isError: true,
+      };
+    }
+
     return {
       content: [
         {

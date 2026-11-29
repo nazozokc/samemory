@@ -8,7 +8,7 @@ export const Search = async ({
   category,
   tags,
   limit,
-}: SearchType): Promise<AgentMemory[]> => {
+}: SearchType): Promise<AgentMemory[] | boolean> => {
   const limited = limit ?? 30;
   const fuse = new Fuse(await SearchData(), {
     includeScore: true,
@@ -17,6 +17,10 @@ export const Search = async ({
   });
 
   let results = fuse.search(query);
+
+  if (results.length === 0) {
+    return false;
+  }
 
   if (category !== undefined) {
     results = results.filter((result) => result.item.category === category);
