@@ -7,8 +7,9 @@ import { AgentMemorySaveSchema } from "./memory_save/type.ts";
 import { writeMemoryFile } from "./memory_save/index.ts";
 import { SearchSchema } from "./memory_search/type.ts";
 import { Search } from "./memory_search/index.ts";
+import { version } from "./version.ts";
 
-const server = new McpServer({ name: MCP_NAME, version: "0.0.5" });
+const server = new McpServer({ name: MCP_NAME, version: await version() });
 
 server.registerTool(
   "memory_get",
@@ -19,7 +20,7 @@ server.registerTool(
   async ({ id }) => {
     const memory = await getFile(id);
 
-    if (!memory) {
+    if (memory === undefined) {
       return {
         content: [
           {
@@ -100,7 +101,7 @@ server.registerTool(
       limit,
     });
 
-    if (typeof result === "boolean") {
+    if (result === false) {
       return {
         content: [
           {
