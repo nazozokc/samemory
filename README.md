@@ -46,13 +46,13 @@ enabled = true
 
 ```json
 {
-    id: string,
-    category: "lessons" | "patterns" | "context"| "commands"| "preferences",
-    tags: string[],
-    created: isoDatetime,
-    agent: string,
-    title: string,
-    summary: string,
-    content: string
+  "id": "string",
+  "category": "lessons | patterns | context| commands| preferences",
+  "tags": "string[]",
+  "created": "isoDatetime",
+  "agent": "string",
+  "title": "string",
+  "summary": "string",
+  "content": "string"
 }
 ```
