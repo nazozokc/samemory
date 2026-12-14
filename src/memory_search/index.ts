@@ -11,7 +11,14 @@ export const Search = async ({
 }: SearchType): Promise<AgentMemory[] | undefined> => {
   const limited = limit ?? 30;
   const fuse = new Fuse(await SearchData(), {
-    keys: ["category", "tags", "agent", "title", "summary", "content"],
+    keys: [
+      { name: "category", weight: 2.0 },
+      { name: "tags", weight: 1.5 },
+      { name: "agent", weight: 0.5 },
+      { name: "title", weight: 4.0 },
+      { name: "summary", weight: 5.0 },
+      { name: "content", weight: 5.0 },
+    ],
   });
 
   let results = fuse.search(query);
