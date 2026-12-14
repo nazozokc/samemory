@@ -3,23 +3,29 @@ import { SearchData } from "./SearchData";
 import type { SearchType } from "./type";
 import type { AgentMemory } from "../Globaltype";
 
+const options = {
+  keys: [
+    { name: "category", weight: 2.0 },
+    { name: "tags", weight: 1.5 },
+    { name: "agent", weight: 0.5 },
+    { name: "title", weight: 4.0 },
+    { name: "summary", weight: 5.0 },
+    { name: "content", weight: 5.0 },
+  ],
+};
+
+let fuse: Fuse<AgentMemory> | undefined;
+
 export const Search = async ({
   query,
   category,
   tags,
   limit,
 }: SearchType): Promise<AgentMemory[] | undefined> => {
-  const limited = limit ?? 30;
-  const fuse = new Fuse(await SearchData(), {
-    keys: [
-      { name: "category", weight: 2.0 },
-      { name: "tags", weight: 1.5 },
-      { name: "agent", weight: 0.5 },
-      { name: "title", weight: 4.0 },
-      { name: "summary", weight: 5.0 },
-      { name: "content", weight: 5.0 },
-    ],
-  });
+  if (!fuse) {
+    const data = await SearchData();
+    fuse = new Fuse(data, options);
+  }
 
   let results = fuse.search(query);
 
@@ -37,5 +43,5 @@ export const Search = async ({
     );
   }
 
-  return results.slice(0, limited).map((result) => result.item);
+  return results.slice(0, limit ?? 30).map((result) => result.item);
 };
