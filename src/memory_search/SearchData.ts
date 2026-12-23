@@ -21,7 +21,6 @@ export const SearchData = async (): Promise<AgentMemory[]> => {
     if (!memoryDirParse.success) continue;
 
     const categoryreadDir = await readdir(join(dir, memoryDir.name), "utf-8");
-
     for (const categoryDir of categoryreadDir) {
       try {
         const filePath = join(dir, memoryDir.name, categoryDir);
