@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { AgentMemory } from "../Globaltype";
+import { CategorySchema, type AgentMemory } from "../Globaltype";
 import { ConfigDir } from "../constant/ConfigRead";
 
 export const SearchData = async (): Promise<AgentMemory[]> => {
@@ -16,6 +16,8 @@ export const SearchData = async (): Promise<AgentMemory[]> => {
     (dir) => dir.isDirectory() && dir.name.endsWith(".json"),
   );
 
-  for (const memdir of memoryDirFilter) {
+  const memDirFilterSchema = CategorySchema.safeParse(memoryDirFilter);
+
+  if (memDirFilterSchema.success) {
   }
 };
