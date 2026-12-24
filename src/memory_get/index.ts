@@ -8,34 +8,34 @@ import {
 } from "../Globaltype.ts";
 
 export const getFile = async (id: string): Promise<AgentMemory | undefined> => {
-  const categories: AgentMemory["category"][] = [
+  const categoryNames: AgentMemory["category"][] = [
     "lessons",
     "patterns",
     "context",
     "commands",
     "preferences",
   ];
-  const readMemoryDir = join(await ConfigDir());
-  const readMemory = await readdir(readMemoryDir, "utf-8");
+  const memoryRootDir = join(await ConfigDir());
+  const entryNames = await readdir(memoryRootDir, "utf-8");
   const isCategory = (value: string): value is Category => {
-    return categories.some((category) => category === value);
+    return categoryNames.some((category) => category === value);
   };
 
-  for (const memory of readMemory) {
-    const accessFile = await stat(join(await ConfigDir(), memory));
-    if (!accessFile.isDirectory()) continue;
-    if (!isCategory(memory)) continue;
+  for (const entryName of entryNames) {
+    const entryStat = await stat(join(await ConfigDir(), entryName));
+    if (!entryStat.isDirectory()) continue;
+    if (!isCategory(entryName)) continue;
 
-    const dir = join(await ConfigDir(), memory);
-    const readDirectory = await readdir(dir, "utf-8");
-    if (!readDirectory.includes(`${id}.json`)) continue;
-    const joinFile = join(await ConfigDir(), memory, `${id}.json`);
-    const readJSON = await readFile(joinFile, "utf-8");
+    const categoryDir = join(await ConfigDir(), entryName);
+    const categoryEntryNames = await readdir(categoryDir, "utf-8");
+    if (!categoryEntryNames.includes(`${id}.json`)) continue;
+    const memoryFilePath = join(await ConfigDir(), entryName, `${id}.json`);
+    const memoryFileText = await readFile(memoryFilePath, "utf-8");
 
-    const SafeSchema = AgentMemorySchema.safeParse(JSON.parse(readJSON));
-    if (!SafeSchema.success) continue;
+    const memoryParseResult = AgentMemorySchema.safeParse(JSON.parse(memoryFileText));
+    if (!memoryParseResult.success) continue;
 
-    return SafeSchema.data;
+    return memoryParseResult.data;
   }
 
   return undefined;

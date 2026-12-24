@@ -6,13 +6,13 @@ import { isAbsolute } from "node:path";
 
 export const ConfigDir = async (): Promise<ConfigType["dir"]> => {
   try {
-    const readConfig = await readFile(CONFIG_DIR, "utf-8");
-    const readConfigSchema = ConfigTypeSchema.safeParse(JSON.parse(readConfig));
+    const configText = await readFile(CONFIG_DIR, "utf-8");
+    const configParseResult = ConfigTypeSchema.safeParse(JSON.parse(configText));
 
-    if (readConfigSchema.error) return ConfigDefault.dir;
+    if (configParseResult.error) return ConfigDefault.dir;
 
-    if (!isAbsolute(readConfigSchema.data.dir)) return ConfigDefault.dir;
-    return readConfigSchema.data.dir;
+    if (!isAbsolute(configParseResult.data.dir)) return ConfigDefault.dir;
+    return configParseResult.data.dir;
   } catch (error) {
     return ConfigDefault.dir;
   }

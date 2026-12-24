@@ -49,7 +49,7 @@ server.registerTool(
     inputSchema: AgentMemorySaveSchema,
   },
   async ({ category, tags, agent, title, summary, content }) => {
-    const result = await writeMemoryFile({
+    const savedMemoryId = await writeMemoryFile({
       category,
       tags,
       agent,
@@ -58,7 +58,7 @@ server.registerTool(
       content,
     });
 
-    if (result === undefined) {
+    if (savedMemoryId === undefined) {
       return {
         content: [
           {
@@ -76,7 +76,7 @@ server.registerTool(
       content: [
         {
           type: "text",
-          text: result,
+          text: savedMemoryId,
         },
       ],
       structuredContent: {
@@ -93,14 +93,14 @@ server.registerTool(
     inputSchema: SearchSchema,
   },
   async ({ query, category, tags, limit }) => {
-    const result = await Search({
+    const memories = await Search({
       query,
       category,
       tags,
       limit,
     });
 
-    if (result === undefined) {
+    if (memories === undefined) {
       return {
         content: [
           {
@@ -116,7 +116,7 @@ server.registerTool(
       content: [
         {
           type: "text",
-          text: JSON.stringify(result, null, 2),
+          text: JSON.stringify(memories, null, 2),
         },
       ],
     };

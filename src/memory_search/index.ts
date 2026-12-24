@@ -3,7 +3,7 @@ import { SearchData } from "./SearchData";
 import type { SearchType } from "./type";
 import type { AgentMemory } from "../Globaltype";
 
-const options = {
+const fuseOptions = {
   keys: [
     { name: "category", weight: 2.0 },
     { name: "tags", weight: 1.5 },
@@ -23,8 +23,8 @@ export const Search = async ({
   limit,
 }: SearchType): Promise<AgentMemory[] | undefined> => {
   if (!fuse) {
-    const data = await SearchData();
-    fuse = new Fuse(data, options);
+    const memories = await SearchData();
+    fuse = new Fuse(memories, fuseOptions);
   }
 
   let results = fuse.search(query);

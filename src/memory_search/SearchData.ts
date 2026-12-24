@@ -8,36 +8,36 @@ import {
 } from "../Globaltype.ts";
 
 export const SearchData = async (): Promise<AgentMemory[]> => {
-  const dir = await ConfigDir();
-  const readmemoryDir = await readdir(dir, {
+  const memoryRootDir = await ConfigDir();
+  const rootEntries = await readdir(memoryRootDir, {
     encoding: "utf-8",
     withFileTypes: true,
   });
-  const res: AgentMemory[] = [];
+  const memories: AgentMemory[] = [];
 
-  for (const memoryDir of readmemoryDir) {
-    if (!memoryDir.isDirectory()) continue;
-    const memoryDirParse = CategorySchema.safeParse(memoryDir.name);
-    if (!memoryDirParse.success) continue;
+  for (const rootEntry of rootEntries) {
+    if (!rootEntry.isDirectory()) continue;
+    const categoryParseResult = CategorySchema.safeParse(rootEntry.name);
+    if (!categoryParseResult.success) continue;
 
-    const categoryreadDir = await readdir(join(dir, memoryDir.name), "utf-8");
-    for (const categoryDir of categoryreadDir) {
+    const categoryEntryNames = await readdir(join(memoryRootDir, rootEntry.name), "utf-8");
+    for (const fileName of categoryEntryNames) {
       try {
-        const filePath = join(dir, memoryDir.name, categoryDir);
-        const check = await stat(filePath);
-        if (!check.isFile()) continue;
-        const FileRead = await readFile(filePath, "utf-8");
-        const parse = JSON.parse(FileRead);
-        const filesafeparse = AgentMemorySchema.safeParse(parse);
+        const filePath = join(memoryRootDir, rootEntry.name, fileName);
+        const fileStat = await stat(filePath);
+        if (!fileStat.isFile()) continue;
+        const fileText = await readFile(filePath, "utf-8");
+        const parsedJson = JSON.parse(fileText);
+        const memoryParseResult = AgentMemorySchema.safeParse(parsedJson);
 
-        if (!filesafeparse.success) continue;
+        if (!memoryParseResult.success) continue;
 
-        res.push(filesafeparse.data);
+        memories.push(memoryParseResult.data);
       } catch (error) {
         continue;
       }
     }
   }
 
-  return res;
+  return memories;
 };

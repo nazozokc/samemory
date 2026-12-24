@@ -13,7 +13,7 @@ export const writeMemoryFile = async ({
   summary,
   content,
 }: AgentMemorySave): Promise<AgentMemory["id"] | undefined> => {
-  const data = {
+  const saveInput = {
     category,
     tags,
     agent,
@@ -21,45 +21,45 @@ export const writeMemoryFile = async ({
     summary,
     content,
   };
-  const SaveSchema = AgentMemorySaveSchema.safeParse(data);
+  const saveInputParseResult = AgentMemorySaveSchema.safeParse(saveInput);
 
-  if (!SaveSchema.success) {
+  if (!saveInputParseResult.success) {
     throw new Error();
   }
 
-  const savedata: AgentMemory = {
+  const newMemory: AgentMemory = {
     id: randomUUIDv7(),
     created: new Date().toISOString(),
-    ...SaveSchema.data,
+    ...saveInputParseResult.data,
   };
 
-  const SchemaCheck = AgentMemorySchema.safeParse(savedata);
+  const memoryParseResult = AgentMemorySchema.safeParse(newMemory);
 
-  if (!SchemaCheck.success) {
+  if (!memoryParseResult.success) {
     throw new Error();
   }
 
-  const categories: AgentMemorySave["category"] = SchemaCheck.data.category;
+  const savedCategory: AgentMemorySave["category"] = memoryParseResult.data.category;
 
-  const directoryTemp = join(
+  const tempFilePath = join(
     await ConfigDir(),
-    categories,
-    `${SchemaCheck.data.id}.json.tmp`,
+    savedCategory,
+    `${memoryParseResult.data.id}.json.tmp`,
   );
 
-  const directory = join(
+  const memoryFilePath = join(
     await ConfigDir(),
-    categories,
-    `${SchemaCheck.data.id}.json`,
+    savedCategory,
+    `${memoryParseResult.data.id}.json`,
   );
 
   try {
-    const mkcategory = join(await ConfigDir(), categories);
-    await mkdir(mkcategory, { recursive: true });
-    const stringify = JSON.stringify(SchemaCheck.data, null, 2);
-    await writeFile(directoryTemp, stringify, "utf-8");
-    await rename(directoryTemp, directory);
-    return savedata.id;
+    const categoryDir = join(await ConfigDir(), savedCategory);
+    await mkdir(categoryDir, { recursive: true });
+    const memoryJson = JSON.stringify(memoryParseResult.data, null, 2);
+    await writeFile(tempFilePath, memoryJson, "utf-8");
+    await rename(tempFilePath, memoryFilePath);
+    return newMemory.id;
   } catch (error) {
     return undefined;
   }
